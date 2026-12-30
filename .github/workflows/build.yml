@@ -1,0 +1,98 @@
+# Builds and tests every push. In the public repository a new version is also released, with the
+# zip and the repo.json that Dalamud reads (its address is in the README).
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Get Dalamud
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/dalamud.zip" https://goatcorp.github.io/dalamud-distrib/latest.zip
+          unzip -q "$RUNNER_TEMP/dalamud.zip" -d "$RUNNER_TEMP/dalamud"
+          echo "DALAMUD_HOME=$RUNNER_TEMP/dalamud" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: dotnet run --project tests
+
+      - name: Build
+        run: dotnet build SkinCensorSync.slnx -c Release
+
+      - name: Put the files together
+        run: |
+          mkdir -p out in
+          made=SkinCensorSync/bin/x64/Release/SkinCensorSync
+          cp "$made/latest.zip" out/SkinCensorSync.zip
+          unzip -q out/SkinCensorSync.zip -d in
+          ls -l in
+          version=$(jq -r .AssemblyVersion in/SkinCensorSync.json | sed 's/\.0$//')
+          echo "$version" > out/version.txt
+          awk -v head="## $version" '$0 == head { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md | sed '/./,$!d' > out/notes.md
+          test -s out/notes.md
+          page="https://github.com/$GITHUB_REPOSITORY"
+          jq --rawfile notes out/notes.md --arg zip "$page/releases/download/v$version/SkinCensorSync.zip" \
+             '[. + {Changelog: ($notes | rtrimstr("\n")), LastUpdate: (now | floor),
+                    DownloadLinkInstall: $zip, DownloadLinkUpdate: $zip, DownloadLinkTesting: $zip}]' \
+             in/SkinCensorSync.json > out/repo.json
+          jq . out/repo.json
+
+      - name: Check it
+        run: |
+          jq -e '.InternalName == "SkinCensorSync" and .Name == "Skin Censor Sync" and .Author == "Snom & Chocomisu"
+                 and .RepoUrl == "https://github.com/SnomPaw/SkinCensorSync" and (.IconUrl | startswith("https://"))' in/SkinCensorSync.json
+          # The shader has to be in the dll, and an address or a folder of somebody must not be in anything.
+          python3 - <<'END'
+          import glob, sys
+          shader = open('SkinCensorSync/Data/characterglass.shpk', 'rb').read()
+          if shader not in open('in/SkinCensorSync.dll', 'rb').read():
+              sys.exit('The shader is not in it.')
+          for file in glob.glob('in/*'):
+              data = open(file, 'rb').read().lower()
+              if file.endswith('.json'):
+                  for known in (b'https://github.com/snompaw/skincensorsync"', b'https://raw.githubusercontent.com/snompaw/skincensorsync/'):
+                      data = data.replace(known, b'')
+              for word in ('snompaw', 'github.com', '/home/', 'c:\\users'):
+                  if word.encode() in data or word.encode('utf-16-le') in data:
+                      sys.exit(f'{file} has "{word}" in it.')
+          print('Everything is fine.')
+          END
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out
+          path: out
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.repository == 'SnomPaw/SkinCensorSync'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: out
+
+      - name: Release a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v$(cat version.txt)"
+          if gh release view "$tag" > /dev/null 2>&1; then echo "$tag is released already."; exit 0; fi
+          gh release create "$tag" SkinCensorSync.zip repo.json --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md

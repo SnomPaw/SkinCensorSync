@@ -1,0 +1,20 @@
+# Build output and editor files
+.vs/
+.idea/
+obj/
+bin/
+*.user
+packages.lock.json
+
+# Raw logs stay on the computer they came from
+*.log
+*log*.txt
+
+# Files of the game and of mods, never in here
+*.shpk
+*.pmp
+*.mdl
+*.mtrl
+
+# The one that comes with the plugin
+!SkinCensorSync/Data/characterglass.shpk

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <!-- Plugin manifest -->
+  <PropertyGroup>
+    <Name>Skin Censor Sync</Name>
+    <Version>1.1.3.0</Version>
+    <Author>Snom &amp; Chocomisu</Author>
+    <Punchline>Censors your skin, for you and everyone who is synced with you.</Punchline>
+    <Description>Covers your skin with blocks, a blur, any color or shiny latex, whatever you wear. Your face too, if you want, or only your chest, butt, crotch or feet.
+
+New clothes are covered by themselves, until you take it off. Everything it needs comes with it, and none of your mods are changed: it is a temporary mod of Penumbra. Only you need the plugin. Who is synced with you sees it without.
+
+/scs or /censor opens the window. /scs on, /scs off, /censor on and /censor off do it without.</Description>
+    <IconUrl>https://raw.githubusercontent.com/SnomPaw/SkinCensorSync/main/SkinCensorSync/images/icon.png</IconUrl>
+    <RepoUrl>https://github.com/SnomPaw/SkinCensorSync</RepoUrl>
+    <Tags>penumbra;censor;skin;latex;sync</Tags>
+  </PropertyGroup>
+
+  <!-- Build settings -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <AssemblyName>SkinCensorSync</AssemblyName>
+    <RootNamespace>SkinCensorSync</RootNamespace>
+    <!-- Or a build writes the address of the folder's own repository into the dll. -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <PublishRepositoryUrl>false</PublishRepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data/characterglass.shpk" LogicalName="characterglass.shpk" />
+  </ItemGroup>
+
+  <!-- Dalamud shows a dev plugin's icon from images/icon.png next to its dll. A release gets it from its address. -->
+  <ItemGroup Condition="'$(Configuration)' != 'Release'">
+    <Content Include="images\icon.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
