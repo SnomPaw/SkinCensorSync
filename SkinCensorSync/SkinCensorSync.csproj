@@ -3,9 +3,9 @@
   <!-- Plugin manifest -->
   <PropertyGroup>
     <Name>Skin Censor Sync</Name>
-    <Version>1.1.3.0</Version>
+    <Version>1.1.4.0</Version>
     <Author>Snom &amp; Chocomisu</Author>
-    <Punchline>Censors your skin, for you and everyone who is synced with you.</Punchline>
+    <Punchline>Censors your skin, for you and your pairs.</Punchline>
     <Description>Covers your skin with blocks, a blur, any color or shiny latex, whatever you wear. Your face too, if you want, or only your chest, butt, crotch or feet.
 
 New clothes are covered by themselves, until you take it off. Everything it needs comes with it, and none of your mods are changed: it is a temporary mod of Penumbra. Only you need the plugin. Who is synced with you sees it without.

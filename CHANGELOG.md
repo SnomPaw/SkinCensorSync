@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4
+
+- A shorter summary in the list of plugins. Nothing else changed.
+
 ## 1.1.3
 
 The first public version.
